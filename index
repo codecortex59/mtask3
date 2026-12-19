@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseVault AI — CSE AI/ML Course Library Management System</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f172a%22/><path d=%22M26 30h48v8H26zm0 16h36v8H26zm0 16h48v8H26z%22 fill=%22%2338bdf8%22/></svg>" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #f4f6fb; --card: #ffffff; --border: #e2e8f0; --ink: #0f172a; }
+    * { box-sizing: border-box; }
+    body { font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); margin: 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .nav-btn { transition: all 0.15s ease; }
+    .nav-btn.active { background: #0f172a; color: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .slim-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .slim-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .heat-cell { transition: transform 0.1s ease, box-shadow 0.1s ease; cursor: pointer; }
+    .heat-cell:hover { transform: scale(1.04); box-shadow: 0 0 0 2px #0f172a; z-index: 2; position: relative; }
+    @media (max-width: 640px) { .hide-xs { display: none; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6">
+      <div class="h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center shrink-0">
+            <i data-lucide="library" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">CourseVault AI</h1>
+            <p class="text-[11px] text-slate-500 truncate hide-xs">40 Universities · 4 Semesters · 16 CSE AI/ML Subjects</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hide-xs">Export CSV</span>
+          </button>
+          <button id="btnQuickAi" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span class="hide-xs">AI Copilot</span>
+          </button>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2.5" aria-label="Primary navigation">
+        <button data-tab="overview" class="nav-btn active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> 1. Readiness Overview
+        </button>
+        <button data-tab="catalog" class="nav-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="table-2" class="w-3.5 h-3.5"></i> 2. University Catalog
+        </button>
+        <button data-tab="curriculum" class="nav-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i> 3. Master Curriculum
+        </button>
+        <button data-tab="ai" class="nav-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> 4. AI Copilot
+        </button>
+        <button data-tab="scale" class="nav-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="network" class="w-3.5 h-3.5"></i> 5. Scaling &amp; Reset
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Delivery Readiness at a Glance</h2>
+          <p class="text-xs text-slate-500">Live status across 40 partner universities, 4 semesters (2 years), and 5 asset types per course (PPTs, Recordings, Practice Sets, Quizzes, Assessments).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="ovRegionFilter" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium">
+            <option value="all">All Regions</option>
+            <option value="North">North</option>
+            <option value="South">South</option>
+            <option value="West">West</option>
+            <option value="East">East</option>
+            <option value="Central">Central</option>
+          </select>
+          <select id="ovTierFilter" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium">
+            <option value="all">All Tiers</option>
+            <option value="Flagship">Flagship</option>
+            <option value="Partner">Partner</option>
+            <option value="Emerging">Emerging</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+
+      <!-- CHARTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Course Readiness by Semester</h3>
+              <p class="text-[11px] text-slate-500">Stacked count of Ready, Missing Assets, and Critical Gap courses</p>
+            </div>
+            <span class="badge bg-slate-100 text-slate-600">Sem 1–4</span>
+          </div>
+          <div class="relative h-64"><canvas id="semReadinessChart"></canvas></div>
+        </div>
+        <div class="card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Missing Asset Bottlenecks</h3>
+              <p class="text-[11px] text-slate-500">Number of university-course offerings missing ≥1 item of each asset</p>
+            </div>
+            <span class="badge bg-rose-50 text-rose-700">Action Queue</span>
+          </div>
+          <div class="relative h-64"><canvas id="missingAssetChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- HEATMAP MATRIX -->
+      <div class="card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">University × Semester Readiness Heatmap</h3>
+            <p class="text-[11px] text-slate-500">Click any cell to open that university and semester directly in the Course Catalog.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500"></span> 90–100%</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400"></span> 70–89%</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-orange-400"></span> 50–69%</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500"></span> &lt;50%</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto slim-scroll max-h-[460px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-2.5 min-w-[230px]">University</th>
+                <th class="px-3 py-2.5">Region / Tier</th>
+                <th class="px-3 py-2.5 text-center">Sem 1</th>
+                <th class="px-3 py-2.5 text-center">Sem 2</th>
+                <th class="px-3 py-2.5 text-center">Sem 3</th>
+                <th class="px-3 py-2.5 text-center">Sem 4</th>
+                <th class="px-3 py-2.5 text-center">Overall</th>
+                <th class="px-3 py-2.5 text-center">Approved</th>
+              </tr>
+            </thead>
+            <tbody id="heatmapBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: UNIVERSITY CATALOG ==================== -->
+    <section id="tab-catalog" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">University Course Versions &amp; Asset Tracker</h2>
+          <p class="text-xs text-slate-500">Filter across all 640 university-course records. Click <strong>Manage</strong> to update assets, credits, version tags, or approval status.</p>
+        </div>
+        <button id="btnClearFilters" class="text-xs font-semibold text-indigo-600 hover:underline">Reset filters</button>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="card p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <div class="sm:col-span-2 lg:col-span-2 relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="catSearch" type="text" placeholder="Search university, subject code, title, or syllabus note..." class="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <select id="catUni" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+        <select id="catSem" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+          <option value="all">All Semesters</option>
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+          <option value="3">Semester 3</option>
+          <option value="4">Semester 4</option>
+        </select>
+        <select id="catSubject" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+        <select id="catStatus" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+          <option value="all">All Statuses</option>
+          <option value="Ready">Ready (100% + Approved)</option>
+          <option value="Pending Approval">100% Assets · Pending</option>
+          <option value="Missing Assets">Missing Assets (60–99%)</option>
+          <option value="Critical Gap">Critical Gap (&lt;60%)</option>
+          <option value="approved:Approved">Approved Only</option>
+          <option value="approved:Pending Review">Pending Review</option>
+          <option value="approved:Needs Revision">Needs Revision</option>
+          <option value="custom:true">Custom University Variants</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span id="catResultCount" class="font-semibold">Showing 0 courses</span>
+        <div class="flex items-center gap-2">
+          <button id="btnPrevPage" class="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 font-semibold disabled:opacity-40">Prev</button>
+          <span id="catPageLabel" class="font-medium">Page 1 / 1</span>
+          <button id="btnNextPage" class="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 font-semibold disabled:opacity-40">Next</button>
+        </div>
+      </div>
+
+      <!-- CATALOG TABLE -->
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto slim-scroll">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-2.5">University</th>
+                <th class="px-2.5 py-2.5">Sem</th>
+                <th class="px-3 py-2.5">Subject</th>
+                <th class="px-2.5 py-2.5 text-center">Credits</th>
+                <th class="px-2.5 py-2.5">Version</th>
+                <th class="px-2.5 py-2.5">Approval</th>
+                <th class="px-3 py-2.5">Assets (PPT · REC · PRC · QUZ · ASM)</th>
+                <th class="px-2.5 py-2.5 text-center">Ready %</th>
+                <th class="px-3 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MASTER CURRICULUM ==================== -->
+    <section id="tab-curriculum" class="tab-panel hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Master CSE AI/ML Curriculum (2 Years · 4 Semesters)</h2>
+        <p class="text-xs text-slate-500">Canonical baseline syllabus shared by all 40 partner universities. Shows custom-variant adoption and average readiness per subject.</p>
+      </div>
+      <div id="curriculumContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== TAB 4: AI COPILOT ==================== -->
+    <section id="tab-ai" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">AI Curriculum Copilot</h2>
+          <p class="text-xs text-slate-500">Real live AI powered by <strong>Puter.js</strong> (no API key required). Analyze syllabus gaps or draft missing quizzes &amp; assessments on demand.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="puterModelSelect" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white font-medium">
+            <option value="">Puter Default (Recommended)</option>
+            <option value="gpt-6-luna">gpt-6-luna</option>
+            <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
+          <span id="puterStatusBadge" class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 py-1 px-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Puter Live AI
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button data-ai-mode="gap" class="ai-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shrink-0">Syllabus Gap Analyzer</button>
+        <button data-ai-mode="quiz" class="ai-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Missing Quiz / Assessment Drafter</button>
+      </div>
+
+      <!-- AI MODE 1: SYLLABUS GAP ANALYZER -->
+      <div id="ai-mode-gap" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Compare University Syllabus vs Master Course</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Partner University</label>
+              <select id="aiGapUni" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Subject</label>
+              <select id="aiGapSubject" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            </div>
+          </div>
+          <div id="aiGapMasterSummary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-semibold text-slate-600">University Syllabus Text / Topics</label>
+              <button id="btnLoadUniNotes" class="text-[11px] font-semibold text-indigo-600 hover:underline">Pull current variant note</button>
+            </div>
+            <textarea id="aiGapInput" rows="7" placeholder="Paste the university's proposed syllabus units, extra topics, lab requirements, or credit constraints..." class="mt-1 w-full text-xs border border-slate-200 rounded-xl p-3 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+          </div>
+          <button id="btnRunGapAi" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Analyze Gaps with Puter AI
+          </button>
+        </div>
+        <div class="card p-4 sm:p-5 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">AI Gap Report &amp; Action Plan</h3>
+            <button id="btnCopyGap" class="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
+          </div>
+          <div id="aiGapOutput" class="flex-1 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 leading-relaxed overflow-y-auto max-h-[460px] slim-scroll">
+            Pick a university and subject, paste its syllabus changes, and click <strong>Analyze Gaps with Puter AI</strong> to get unit-by-unit alignment gaps, credit adjustments, and recommended assets to update.
+          </div>
+        </div>
+      </div>
+
+      <!-- AI MODE 2: QUIZ / ASSESSMENT DRAFTER -->
+      <div id="ai-mode-quiz" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Draft Missing Content Asset</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Partner University</label>
+              <select id="aiQuizUni" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Subject</label>
+              <select id="aiQuizSubject" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Asset Type</label>
+              <select id="aiQuizType" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+                <option value="MCQ Quiz (with Answer Key)">MCQ Quiz</option>
+                <option value="Practice Problem Set">Practice Set</option>
+                <option value="Mid-Sem Assessment">Mid-Sem Assessment</option>
+                <option value="PPT Slide Outline">PPT Outline</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Unit Focus</label>
+              <select id="aiQuizUnit" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-600">Items / Questions</label>
+              <select id="aiQuizCount" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+                <option value="5">5 items</option>
+                <option value="8" selected>8 items</option>
+                <option value="10">10 items</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600">Extra Instructions (optional)</label>
+            <input id="aiQuizExtra" type="text" placeholder="e.g., include PyTorch code snippets, moderate difficulty, Bloom's apply level" class="mt-1 w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white" />
+          </div>
+          <button id="btnRunQuizAi" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Draft Asset with Puter AI
+          </button>
+        </div>
+        <div class="card p-4 sm:p-5 flex flex-col space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">Generated Draft Asset</h3>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyQuiz" class="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy</button>
+              <button id="btnDownloadQuiz" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> .md</button>
+            </div>
+          </div>
+          <div id="aiQuizOutput" class="flex-1 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 leading-relaxed overflow-y-auto max-h-[460px] slim-scroll">
+            Select a subject, unit, and asset type, then click <strong>Draft Asset with Puter AI</strong> to generate ready-to-review quiz questions, problem sets, or slide outlines with answer keys.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SCALING & RESET ==================== -->
+    <section id="tab-scale" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card p-5 lg:col-span-2 space-y-3 text-xs leading-relaxed text-slate-700">
+          <h2 class="text-lg font-extrabold text-slate-900">How This Architecture Scales Beyond 40 Universities</h2>
+          <p>Right now CourseVault AI manages <strong>40 universities × 16 subjects = 640 course versions</strong> smoothly in the browser with instant client-side filtering and <code>localStorage</code> persistence. To scale to <strong>200–500+ universities</strong> across multi-region delivery teams:</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Master + Overlay Versioning (Git-style inheritance):</strong> Store each canonical subject once (16 master records), and store only <em>deltas</em> per university (changed credits, swapped units, local lab tools). Updating Unit 3 in the master automatically propagates to all non-overridden universities, cutting content maintenance by 70–85%.</li>
+            <li><strong>Normalized Relational Backend:</strong> Move from browser state to PostgreSQL with <code>universities</code>, <code>master_courses</code>, <code>course_versions</code>, <code>assets</code>, and <code>approval_events</code> tables plus indexed composite keys <code>(university_id, semester, status)</code> for sub-50ms filtering at 50,000+ rows.</li>
+            <li><strong>Object Storage + CDN for Heavy Assets:</strong> Store PPTX decks, MP4 lecture recordings, and datasets in S3/GCS with versioned immutable URLs and signed CDN links, keeping the metadata DB lightweight.</li>
+            <li><strong>Role-Based Approval Workflow:</strong> Separate <em>Content Author</em>, <em>SME Reviewer</em>, and <em>University Academic Coordinator</em> roles with immutable audit logs (who approved <code>v2.1</code> and when) and automated Slack/email alerts when a course is &lt;80% ready 30 days before semester start.</li>
+            <li><strong>Async AI Generation Pipeline:</strong> Queue Puter/LLM syllabus-diff jobs and draft-quiz generation in background workers with human-in-the-loop review gates before marking assets <em>Approved</em>.</li>
+          </ul>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Live Data Controls</h3>
+          <p class="text-xs text-slate-500">All edits you make in the Catalog drawer (assets, credits, approvals, versions) save automatically in your browser's local storage.</p>
+          <div id="storageStats" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
+          <button id="btnResetDemo" class="w-full py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Reset Sample Data to Default</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SLIDE-OVER COURSE MANAGE DRAWER -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden"></div>
+  <aside id="courseDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 z-50 hidden flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-2 bg-slate-50">
+      <div class="min-w-0">
+        <div id="drwCodeBadge" class="badge bg-slate-900 text-white mb-1">AI101</div>
+        <h3 id="drwTitle" class="text-sm font-extrabold text-slate-900 truncate">Course Title</h3>
+        <p id="drwUni" class="text-xs text-slate-500 truncate">University Name</p>
+      </div>
+      <button id="btnCloseDrawer" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto slim-scroll p-5 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-600">University Credits</label>
+          <input id="drwCredits" type="number" min="1" max="6" step="1" class="mt-1 w-full border border-slate-200 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600">Version Tag</label>
+          <input id="drwVersion" type="text" class="mt-1 w-full border border-slate-200 rounded-lg px-2.5 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">Approval Status</label>
+        <select id="drwApproval" class="mt-1 w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+          <option value="Approved">Approved</option>
+          <option value="Pending Review">Pending Review</option>
+          <option value="Needs Revision">Needs Revision</option>
+          <option value="Draft">Draft</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">Syllabus Customization / Diff Notes</label>
+        <textarea id="drwNotes" rows="3" class="mt-1 w-full border border-slate-200 rounded-lg px-2.5 py-2"></textarea>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-900">Content Assets Completion</span>
+          <span id="drwReadyPct" class="badge bg-indigo-50 text-indigo-700">0%</span>
+        </div>
+        <div id="drwAssetsList" class="space-y-2"></div>
+      </div>
+      <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+        <button id="btnDrwAiGap" class="py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">AI Syllabus Check</button>
+        <button id="btnDrwAiQuiz" class="py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold">AI Draft Quiz</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+      <button id="btnCancelDrawer" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold hover:bg-slate-100">Cancel</button>
+      <button id="btnSaveDrawer" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Save Changes</button>
+    </div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    // ==================== MASTER DATA (16 REALISTIC CSE AI/ML SUBJECTS · 4 SEMESTERS) ====================
+    const MASTER_COURSES = [
+      // Semester 1
+      { code: "AI101", sem: 1, title: "Linear Algebra & Probability for AI", credits: 4, units: ["Vectors & Matrices", "Eigenvalues & SVD", "Probability Spaces", "Random Variables", "Bayesian Inference"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI102", sem: 1, title: "Python Programming for Data Science", credits: 4, units: ["Python Core & OOP", "NumPy & Vectorization", "Pandas Wrangling", "File I/O & APIs", "Testing & Notebooks"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI103", sem: 1, title: "Data Structures & Algorithms", credits: 4, units: ["Arrays & Complexity", "Stacks, Queues & Hashing", "Trees & Heaps", "Graphs & Shortest Path", "Dynamic Programming"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI104", sem: 1, title: "Discrete Mathematics & Logic", credits: 3, units: ["Propositional Logic", "Sets & Relations", "Combinatorics", "Graph Theory Basics"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      // Semester 2
+      { code: "AI201", sem: 2, title: "Machine Learning Fundamentals", credits: 4, units: ["Supervised Regression", "Classification & SVMs", "Trees & Ensembles", "Clustering & PCA", "Model Evaluation"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI202", sem: 2, title: "Database Management Systems & SQL", credits: 3, units: ["ER Modeling & Normalization", "SQL Joins & Windowing", "Indexing & Query Tuning", "Transactions & NoSQL"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      { code: "AI203", sem: 2, title: "Data Visualization & Analytics", credits: 3, units: ["EDA Workflow", "Chart Selection & Design", "Interactive Dashboards", "Storytelling with Metrics"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      { code: "AI204", sem: 2, title: "Statistics & Hypothesis Testing", credits: 3, units: ["Sampling & CLT", "Confidence Intervals", "A/B & t-Tests", "ANOVA & Chi-Square"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      // Semester 3
+      { code: "AI301", sem: 3, title: "Deep Learning & Neural Networks", credits: 4, units: ["Perceptrons & Backprop", "Regularization & Optimizers", "CNNs in PyTorch", "RNNs & LSTMs", "Attention Mechanisms"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI302", sem: 3, title: "Natural Language Processing", credits: 4, units: ["Tokenization & Embeddings", "Language Modeling", "Transformers & BERT", "Named Entity & QA", "Evaluation Metrics"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI303", sem: 3, title: "Computer Vision & Image Processing", credits: 4, units: ["Image Filtering & Features", "CNN Detection (YOLO)", "Segmentation (U-Net)", "Transfer Learning", "Edge Inference"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI304", sem: 3, title: "Cloud Computing & Big Data Pipelines", credits: 3, units: ["Cloud Compute & IAM", "Distributed Storage", "Spark Data Pipelines", "Batch vs Streaming"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      // Semester 4
+      { code: "AI401", sem: 4, title: "Generative AI & Large Language Models", credits: 4, units: ["LLM Pretraining & Scaling", "Prompt Engineering", "RAG Pipelines", "LoRA Fine-Tuning", "Safety & Hallucinations"], targets: { ppt: 5, rec: 5, prc: 5, quz: 5, asm: 2 } },
+      { code: "AI402", sem: 4, title: "MLOps & Model Deployment", credits: 3, units: ["Experiment Tracking", "Docker & FastAPI Serving", "CI/CD for ML", "Monitoring & Drift"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      { code: "AI403", sem: 4, title: "Reinforcement Learning", credits: 3, units: ["MDPs & Bellman Eqs", "Q-Learning & SARSA", "Deep Q-Networks", "Policy Gradients"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } },
+      { code: "AI404", sem: 4, title: "Responsible AI, Ethics & Capstone Lab", credits: 4, units: ["Fairness & Bias Audits", "Privacy & Governance", "Explainability (SHAP/LIME)", "Industry Capstone Delivery"], targets: { ppt: 4, rec: 4, prc: 4, quz: 4, asm: 2 } }
+    ];
+
+    const UNIVERSITIES = [
+      ["U01", "Aurelia Institute of Technology", "South", "Flagship"],
+      ["U02", "Deccan Crest University", "South", "Flagship"],
+      ["U03", "Kaveri Technical University", "South", "Partner"],
+      ["U04", "Sahyadri College of Engineering", "West", "Flagship"],
+      ["U05", "Indravati University of Tech", "Central", "Partner"],
+      ["U06", "Vindhya Valley Engineering Univ", "Central", "Emerging"],
+      ["U07", "Narmada Institute of Computing", "West", "Partner"],
+      ["U08", "Godavari Digital University", "South", "Partner"],
+      ["U09", "Himalaya Ridge Tech Univ", "North", "Flagship"],
+      ["U10", "Shivalik Engineering Academy", "North", "Partner"],
+      ["U11", "Ganga Plains University", "North", "Emerging"],
+      ["U12", "Yamuna Institute of AI", "North", "Partner"],
+      ["U13", "Coromandel Tech University", "South", "Flagship"],
+      ["U14", "Malabar Innovation College", "South", "Partner"],
+      ["U15", "Nilgiri Institute of Science", "South", "Emerging"],
+      ["U16", "Konkan Institute of Technology", "West", "Partner"],
+      ["U17", "Aravalli Engineering University", "West", "Flagship"],
+      ["U18", "Thar Applied Sciences Univ", "West", "Emerging"],
+      ["U19", "Sabarmati School of Computing", "West", "Partner"],
+      ["U20", "Satpura College of Tech", "Central", "Partner"],
+      ["U21", "Bhopal Frontier University", "Central", "Flagship"],
+      ["U22", "Chambal Institute of Engineering", "Central", "Emerging"],
+      ["U23", "Brahmaputra Tech University", "East", "Flagship"],
+      ["U24", "Hooghly Institute of Sciences", "East", "Partner"],
+      ["U25", "Kalinga Valley University", "East", "Partner"],
+      ["U26", "Sundarbans Engineering College", "East", "Emerging"],
+      ["U27", "Mahanadi Tech Institute", "East", "Partner"],
+      ["U28", "Chotanagpur University of AI", "East", "Emerging"],
+      ["U29", "Eastern Ghats Tech Campus", "East", "Partner"],
+      ["U30", "Sutlej Institute of Technology", "North", "Partner"],
+      ["U31", "Beas Valley Engineering Univ", "North", "Emerging"],
+      ["U32", "Doab Computing University", "North", "Partner"],
+      ["U33", "Tungabhadra College of AI", "South", "Partner"],
+      ["U34", "Krishna Delta Tech Univ", "South", "Flagship"],
+      ["U35", "Palar Engineering Institute", "South", "Emerging"],
+      ["U36", "Tapi Polytechnic & Univ", "West", "Emerging"],
+      ["U37", "Maratha Crest Engineering", "West", "Partner"],
+      ["U38", "Nandini Science University", "Central", "Partner"],
+      ["U39", "Teesta Institute of Computing", "East", "Emerging"],
+      ["U40", "Zanskar Tech University", "North", "Emerging"]
+    ].map(([id, name, region, tier]) => ({ id, name, region, tier }));
+
+    const CUSTOM_NOTES = [
+      "Aligned strictly to canonical master syllabus.",
+      "Swapped Unit 4 lab from Keras to PyTorch per university BoS.",
+      "Reduced by 1 credit; condensed final two units into combined seminar.",
+      "Added industry guest module + extra SQL/cloud mini-project.",
+      "Moved capstone rubric weight from 40% to 50% continuous eval.",
+      "Included regional healthcare/agri dataset in Unit 3 labs."
+    ];
+    const APPROVERS = ["Dr. Kavitha Rao", "Prof. Arvind Mehta", "Dr. Sanjay Kulkarni", "Dr. Neha Sharma", "Prof. R. Subramanian"];
+    const ASSET_KEYS = [
+      { key: "ppt", label: "PPTs", short: "PPT" },
+      { key: "rec", label: "Recordings", short: "REC" },
+      { key: "prc", label: "Practice Sets", short: "PRC" },
+      { key: "quz", label: "Quizzes", short: "QUZ" },
+      { key: "asm", label: "Assessments", short: "ASM" }
+    ];
+
+    const STORE_KEY = "coursevault_ai_v1";
+
+    // Deterministic pseudo-random generator so initial data looks realistic & reproducible
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildDefaultRecords() {
+      const rand = mulberry32(20260303);
+      const recs = [];
+      for (const u of UNIVERSITIES) {
+        const tierBoost = u.tier === "Flagship" ? 0.14 : u.tier === "Partner" ? 0.0 : -0.14;
+        for (const m of MASTER_COURSES) {
+          const semPenalty = (m.sem - 1) * 0.10; // Sem 1 most ready, Sem 4 still being built
+          const pFull = Math.max(0.18, Math.min(0.95, 0.78 + tierBoost - semPenalty));
+          const isCustom = rand() < 0.28;
+          const credDelta = isCustom && rand() < 0.35 ? (rand() < 0.5 ? -1 : 1) : 0;
+          const credits = Math.max(2, Math.min(5, m.credits + credDelta));
+          const version = isCustom ? `v2.${Math.floor(rand() * 3)}-custom` : (rand() < 0.75 ? "v2.1" : "v2.0");
+
+          const assets = {};
+          for (const a of ASSET_KEYS) {
+            const target = m.targets[a.key];
+            const assetBias = a.key === "asm" ? -0.12 : a.key === "quz" ? -0.06 : a.key === "rec" ? -0.08 : 0.04;
+            const hit = rand();
+            if (hit < Math.max(0.15, pFull + assetBias)) {
+              assets[a.key] = target;
+            } else if (hit < Math.max(0.45, pFull + assetBias + 0.34)) {
+              assets[a.key] = Math.max(1, Math.floor(rand() * target));
+            } else {
+              assets[a.key] = 0;
+            }
+          }
+
+          const totalDone = ASSET_KEYS.reduce((s, a) => s + assets[a.key], 0);
+          const totalReq = ASSET_KEYS.reduce((s, a) => s + m.targets[a.key], 0);
+          const pct = Math.round(totalDone / totalReq * 100);
+
+          let approval = "Approved";
+          if (pct < 55) approval = rand() < 0.65 ? "Draft" : "Needs Revision";
+          else if (pct < 85) approval = rand() < 0.55 ? "Pending Review" : (rand() < 0.5 ? "Approved" : "Needs Revision");
+          else if (rand() < 0.18) approval = "Pending Review";
+
+          const note = isCustom ? CUSTOM_NOTES[1 + Math.floor(rand() * (CUSTOM_NOTES.length - 1))] : CUSTOM_NOTES[0];
+          const day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
+          const month = ["Oct", "Nov", "Dec"][Math.floor(rand() * 3)];
+
+          recs.push({
+            id: `${u.id}_${m.code}`,
+            uniId: u.id,
+            code: m.code,
+            sem: m.sem,
+            credits,
+            isCustom,
+            version,
+            approval,
+            approver: APPROVERS[Math.floor(rand() * APPROVERS.length)],
+            updatedAt: `${day} ${month} 2026`,
+            notes: note,
+            assets
+          });
+        }
+      }
+      return recs;
+    }
+
+    let state = {
+      records: buildDefaultRecords(),
+      page: 1,
+      pageSize: 25,
+      activeRecordId: null
+    };
+    let charts = { sem: null, missing: null };
+
+    const uniMap = Object.fromEntries(UNIVERSITIES.map(u => [u.id, u]));
+    const courseMap = Object.fromEntries(MASTER_COURSES.map(c => [c.code, c]));
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.records) && parsed.records.length === UNIVERSITIES.length * MASTER_COURSES.length) {
+            state.records = parsed.records;
+          }
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ records: state.records })); } catch (e) {}
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function computeReadiness(rec) {
+      const m = courseMap[rec.code];
+      let done = 0, req = 0;
+      const missingTypes = [];
+      for (const a of ASSET_KEYS) {
+        const t = m.targets[a.key];
+        const d = Math.min(t, Math.max(0, Number(rec.assets[a.key]) || 0));
+        done += d; req += t;
+        if (d < t) missingTypes.push(a.key);
+      }
+      const pct = req ? Math.round((done / req) * 100) : 0;
+      const status = (pct === 100 && rec.approval === "Approved") ? "Ready"
+        : pct === 100 ? "Pending Approval"
+        : pct >= 60 ? "Missing Assets"
+        : "Critical Gap";
+      return { done, req, pct, missingTypes, status };
+    }
+
+    function statusBadge(status) {
+      const map = {
+        "Ready": "bg-emerald-50 text-emerald-700 border border-emerald-200",
+        "Pending Approval": "bg-sky-50 text-sky-700 border border-sky-200",
+        "Missing Assets": "bg-amber-50 text-amber-800 border border-amber-200",
+        "Critical Gap": "bg-rose-50 text-rose-700 border border-rose-200"
+      };
+      return `<span class="badge ${map[status] || "bg-slate-100 text-slate-700"}">${esc(status)}</span>`;
+    }
+    function approvalBadge(a) {
+      const map = {
+        "Approved": "bg-emerald-100 text-emerald-800",
+        "Pending Review": "bg-amber-100 text-amber-800",
+        "Needs Revision": "bg-rose-100 text-rose-800",
+        "Draft": "bg-slate-100 text-slate-600"
+      };
+      return `<span class="badge ${map[a] || "bg-slate-100 text-slate-600"}">${esc(a)}</span>`;
+    }
+    function heatColor(pct) {
+      if (pct >= 90) return "bg-emerald-500 text-white";
+      if (pct >= 70) return "bg-amber-400 text-slate-900";
+      if (pct >= 50) return "bg-orange-400 text-white";
+      return "bg-rose-500 text-white";
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`)?.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle("active", active);
+        b.classList.toggle("text-slate-600", !active);
+      });
+      if (tab === "overview") renderOverview();
+      if (tab === "catalog") renderCatalog();
+      if (tab === "curriculum") renderCurriculum();
+      if (tab === "scale") renderStorageStats();
+      lucide.createIcons();
+    }
+
+    // ==================== TAB 1: OVERVIEW ====================
+    function renderOverview() {
+      const rFilter = document.getElementById("ovRegionFilter").value;
+      const tFilter = document.getElementById("ovTierFilter").value;
+      const unis = UNIVERSITIES.filter(u => (rFilter === "all" || u.region === rFilter) && (tFilter === "all" || u.tier === tFilter));
+      const uniIds = new Set(unis.map(u => u.id));
+      const recs = state.records.filter(r => uniIds.has(r.uniId));
+      const enriched = recs.map(r => ({ ...r, meta: computeReadiness(r) }));
+
+      const total = enriched.length || 1;
+      const readyCount = enriched.filter(r => r.meta.status === "Ready").length;
+      const approvedCount = enriched.filter(r => r.approval === "Approved").length;
+      const missingCount = enriched.filter(r => r.meta.pct < 100).length;
+      const avgPct = Math.round(enriched.reduce((s, r) => s + r.meta.pct, 0) / total);
+      const customCount = enriched.filter(r => r.isCustom).length;
+
+      document.getElementById("kpiGrid").innerHTML = [
+        ["Universities", unis.length, `${rFilter === "all" ? "All regions" : rFilter}`, "text-slate-900"],
+        ["Course Versions", enriched.length, `${customCount} custom variants`, "text-indigo-700"],
+        ["Avg Asset Ready", `${avgPct}%`, "Across 5 asset types", "text-sky-700"],
+        ["Fully Ready", `${readyCount} (${Math.round(readyCount / total * 100)}%)`, "100% assets + approved", "text-emerald-700"],
+        ["Missing Assets", missingCount, `${enriched.filter(r => r.meta.status === "Critical Gap").length} critical (<60%)`, "text-rose-700"],
+        ["Approved Versions", `${approvedCount} (${Math.round(approvedCount / total * 100)}%)`, "Signed off by BoS/Lead", "text-slate-900"]
+      ].map(([label, val, sub, cls]) => `
+        <div class="card p-3.5">
+          <div class="text-[11px] font-semibold text-slate-500">${label}</div>
+          <div class="text-xl font-extrabold mt-1 ${cls}">${val}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${sub}</div>
+        </div>`).join("");
+
+      // Chart 1: Readiness by Semester
+      const semLabels = ["Sem 1", "Sem 2", "Sem 3", "Sem 4"];
+      const sReady = [], sPend = [], sMiss = [], sCrit = [];
+      for (let sem = 1; sem <= 4; sem++) {
+        const sub = enriched.filter(r => r.sem === sem);
+        sReady.push(sub.filter(r => r.meta.status === "Ready").length);
+        sPend.push(sub.filter(r => r.meta.status === "Pending Approval").length);
+        sMiss.push(sub.filter(r => r.meta.status === "Missing Assets").length);
+        sCrit.push(sub.filter(r => r.meta.status === "Critical Gap").length);
+      }
+      if (charts.sem) charts.sem.destroy();
+      charts.sem = new Chart(document.getElementById("semReadinessChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: semLabels,
+          datasets: [
+            { label: "Ready", data: sReady, backgroundColor: "#10b981", borderRadius: 4 },
+            { label: "Pending Approval", data: sPend, backgroundColor: "#0ea5e9", borderRadius: 4 },
+            { label: "Missing Assets", data: sMiss, backgroundColor: "#f59e0b", borderRadius: 4 },
+            { label: "Critical Gap", data: sCrit, backgroundColor: "#f43f5e", borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+
+      // Chart 2: Missing Assets Breakdown
+      const missCounts = ASSET_KEYS.map(a => enriched.filter(r => r.meta.missingTypes.includes(a.key)).length);
+      if (charts.missing) charts.missing.destroy();
+      charts.missing = new Chart(document.getElementById("missingAssetChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ASSET_KEYS.map(a => a.label),
+          datasets: [{ label: "Courses missing ≥1 item", data: missCounts, backgroundColor: ["#6366f1", "#0ea5e9", "#f59e0b", "#ec4899", "#f43f5e"], borderRadius: 6 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+      });
+
+      // Heatmap rows
+      document.getElementById("heatmapBody").innerHTML = unis.map(u => {
+        const uRecs = enriched.filter(r => r.uniId === u.id);
+        const cells = [1, 2, 3, 4].map(sem => {
+          const sr = uRecs.filter(r => r.sem === sem);
+          const avg = Math.round(sr.reduce((s, r) => s + r.meta.pct, 0) / (sr.length || 1));
+          return `<td class="px-2 py-1.5 text-center"><button data-jump-uni="${u.id}" data-jump-sem="${sem}" class="heat-cell w-14 py-1 rounded-md font-bold text-[11px] ${heatColor(avg)}">${avg}%</button></td>`;
+        }).join("");
+        const overall = Math.round(uRecs.reduce((s, r) => s + r.meta.pct, 0) / (uRecs.length || 1));
+        const appCnt = uRecs.filter(r => r.approval === "Approved").length;
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-900"><span class="text-slate-400 font-mono mr-1.5">${u.id}</span>${esc(u.name)}</td>
+          <td class="px-3 py-2 text-[11px] text-slate-500">${u.region} · ${u.tier}</td>
+          ${cells}
+          <td class="px-3 py-2 text-center font-extrabold text-slate-800">${overall}%</td>
+          <td class="px-3 py-2 text-center"><span class="badge bg-slate-100 text-slate-700">${appCnt}/16</span></td>
+        </tr>`;
+      }).join("");
+
+      document.querySelectorAll("[data-jump-uni]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("catUni").value = btn.dataset.jumpUni;
+          document.getElementById("catSem").value = btn.dataset.jumpSem;
+          document.getElementById("catSubject").value = "all";
+          document.getElementById("catStatus").value = "all";
+          document.getElementById("catSearch").value = "";
+          state.page = 1;
+          switchTab("catalog");
+        });
+      });
+    }
+
+    // ==================== TAB 2: CATALOG ====================
+    function getFilteredRecords() {
+      const q = document.getElementById("catSearch").value.trim().toLowerCase();
+      const u = document.getElementById("catUni").value;
+      const sem = document.getElementById("catSem").value;
+      const subj = document.getElementById("catSubject").value;
+      const st = document.getElementById("catStatus").value;
+      return state.records
+        .map(r => ({ ...r, uni: uniMap[r.uniId], course: courseMap[r.code], meta: computeReadiness(r) }))
+        .filter(r => {
+          if (u !== "all" && r.uniId !== u) return false;
+          if (sem !== "all" && String(r.sem) !== sem) return false;
+          if (subj !== "all" && r.code !== subj) return false;
+          if (st !== "all") {
+            if (st.startsWith("approved:")) { if (r.approval !== st.split(":")[1]) return false; }
+            else if (st === "custom:true") { if (!r.isCustom) return false; }
+            else if (r.meta.status !== st) return false;
+          }
+          if (q) {
+            const hay = `${r.uni.id} ${r.uni.name} ${r.code} ${r.course.title} ${r.version} ${r.notes} ${r.approval}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+    }
+
+    function renderCatalog() {
+      const rows = getFilteredRecords();
+      const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * state.pageSize;
+      const pageRows = rows.slice(start, start + state.pageSize);
+
+      document.getElementById("catResultCount").textContent = `Showing ${pageRows.length ? start + 1 : 0}–${start + pageRows.length} of ${rows.length} course versions`;
+      document.getElementById("catPageLabel").textContent = `Page ${state.page} / ${totalPages}`;
+      document.getElementById("btnPrevPage").disabled = state.page <= 1;
+      document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+
+      document.getElementById("catalogBody").innerHTML = pageRows.length ? pageRows.map(r => {
+        const pills = ASSET_KEYS.map(a => {
+          const d = r.assets[a.key], t = r.course.targets[a.key];
+          const cls = d >= t ? "bg-emerald-50 text-emerald-700 border-emerald-200" : d > 0 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-rose-50 text-rose-700 border-rose-200";
+          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}" title="${a.label}: ${d}/${t}">${a.short} ${d}/${t}</span>`;
+        }).join(" ");
+        const credDiff = r.credits !== r.course.credits ? ` <span class="text-[10px] text-amber-600">(M:${r.course.credits})</span>` : "";
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5"><div class="font-semibold text-slate-900">${esc(r.uni.name)}</div><div class="text-[10px] text-slate-400">${r.uni.id} · ${r.uni.region}</div></td>
+          <td class="px-2.5 py-2.5 font-semibold text-slate-600">S${r.sem}</td>
+          <td class="px-3 py-2.5"><div class="font-semibold text-slate-900">${r.code} · ${esc(r.course.title)}</div><div class="text-[10px] text-slate-500 truncate max-w-[260px]" title="${esc(r.notes)}">${esc(r.notes)}</div></td>
+          <td class="px-2.5 py-2.5 text-center font-semibold">${r.credits}${credDiff}</td>
+          <td class="px-2.5 py-2.5 font-mono text-[11px] ${r.isCustom ? "text-indigo-700 font-bold" : "text-slate-600"}">${esc(r.version)}</td>
+          <td class="px-2.5 py-2.5">${approvalBadge(r.approval)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${pills}</td>
+          <td class="px-2.5 py-2.5 text-center"><div class="font-extrabold ${r.meta.pct === 100 ? "text-emerald-700" : r.meta.pct >= 60 ? "text-amber-700" : "text-rose-700"}">${r.meta.pct}%</div></td>
+          <td class="px-3 py-2.5 text-right"><button data-manage="${r.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold">Manage</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-500">No courses match the active filters.</td></tr>`;
+
+      document.querySelectorAll("[data-manage]").forEach(btn => {
+        btn.addEventListener("click", () => openDrawer(btn.dataset.manage));
+      });
+    }
+
+    // ==================== DRAWER ====================
+    function openDrawer(recId) {
+      const rec = state.records.find(r => r.id === recId); if (!rec) return;
+      state.activeRecordId = recId;
+      const u = uniMap[rec.uniId], m = courseMap[rec.code];
+      document.getElementById("drwCodeBadge").textContent = `${m.code} · Sem ${m.sem}`;
+      document.getElementById("drwTitle").textContent = m.title;
+      document.getElementById("drwUni").textContent = `${u.id} · ${u.name} (${u.region})`;
+      document.getElementById("drwCredits").value = rec.credits;
+      document.getElementById("drwVersion").value = rec.version;
+      document.getElementById("drwApproval").value = rec.approval;
+      document.getElementById("drwNotes").value = rec.notes;
+
+      const list = document.getElementById("drwAssetsList");
+      list.innerHTML = ASSET_KEYS.map(a => {
+        const t = m.targets[a.key];
+        const val = rec.assets[a.key];
+        return `<div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-semibold text-slate-900">${a.label}</div><div class="text-[10px] text-slate-500">Target: ${t} items</div></div>
+          <div class="flex items-center gap-2">
+            <input data-asset-key="${a.key}" type="number" min="0" max="${t}" value="${val}" class="w-16 text-center border border-slate-200 rounded-lg py-1 font-bold" />
+            <span class="text-slate-400 text-[11px]">/ ${t}</span>
+          </div>
+        </div>`;
+      }).join("");
+
+      const updatePct = () => {
+        let d = 0, req = 0;
+        list.querySelectorAll("[data-asset-key]").forEach(inp => {
+          const t = m.targets[inp.dataset.assetKey];
+          d += Math.min(t, Math.max(0, Number(inp.value) || 0));
+          req += t;
+        });
+        document.getElementById("drwReadyPct").textContent = `${Math.round(d / req * 100)}% Ready`;
+      };
+      list.querySelectorAll("[data-asset-key]").forEach(inp => inp.addEventListener("input", updatePct));
+      updatePct();
+
+      document.getElementById("drawerBackdrop").classList.remove("hidden");
+      document.getElementById("courseDrawer").classList.remove("hidden");
+      lucide.createIcons();
+    }
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.add("hidden");
+      document.getElementById("courseDrawer").classList.add("hidden");
+      state.activeRecordId = null;
+    }
+
+    // ==================== TAB 3: MASTER CURRICULUM ====================
+    function renderCurriculum() {
+      const container = document.getElementById("curriculumContainer");
+      let html = "";
+      for (let sem = 1; sem <= 4; sem++) {
+        const subjs = MASTER_COURSES.filter(c => c.sem === sem);
+        html += `<div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Semester ${sem} <span class="text-slate-400 font-medium">· Year ${sem <= 2 ? 1 : 2}</span></h3>
+            <span class="badge bg-slate-200/70 text-slate-700">${subjs.reduce((s, c) => s + c.credits, 0)} Master Credits</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            ${subjs.map(c => {
+              const recs = state.records.filter(r => r.code === c.code);
+              const avgPct = Math.round(recs.reduce((s, r) => s + computeReadiness(r).pct, 0) / recs.length);
+              const customCnt = recs.filter(r => r.isCustom).length;
+              const approvedCnt = recs.filter(r => r.approval === "Approved").length;
+              return `<div class="card p-4 flex flex-col space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="badge bg-slate-900 text-white">${c.code}</span>
+                  <span class="text-[11px] font-bold text-slate-500">${c.credits} cr · ${c.units.length} units</span>
+                </div>
+                <h4 class="text-xs font-bold text-slate-900 leading-snug">${esc(c.title)}</h4>
+                <ul class="text-[11px] text-slate-600 list-disc pl-4 space-y-0.5 flex-1">
+                  ${c.units.map(u => `<li>${esc(u)}</li>`).join("")}
+                </ul>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-semibold">
+                  <span class="text-indigo-700">${customCnt} custom · ${approvedCnt}/40 approved</span>
+                  <span class="${avgPct >= 80 ? "text-emerald-700" : avgPct >= 60 ? "text-amber-700" : "text-rose-700"}">${avgPct}% avg ready</span>
+                </div>
+                <button data-cur-subj="${c.code}" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold">View Across 40 Universities</button>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }
+      container.innerHTML = html;
+      container.querySelectorAll("[data-cur-subj]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("catUni").value = "all";
+          document.getElementById("catSem").value = "all";
+          document.getElementById("catSubject").value = btn.dataset.curSubj;
+          document.getElementById("catStatus").value = "all";
+          document.getElementById("catSearch").value = "";
+          state.page = 1;
+          switchTab("catalog");
+        });
+      });
+    }
+
+    // ==================== TAB 4: PUTER LIVE AI COPILOT ====================
+    function extractPuterText(resp) {
+      if (typeof resp === "string") return resp.trim();
+      const c = resp?.message?.content;
+      if (typeof c === "string") return c.trim();
+      if (Array.isArray(c)) return c.map(p => (typeof p === "string" ? p : p?.text || "")).join("").trim();
+      if (typeof resp?.text === "string") return resp.text.trim();
+      return "";
+    }
+    function setPuterBadge(label, tone = "emerald") {
+      const el = document.getElementById("puterStatusBadge");
+      if (!el) return;
+      const styles = {
+        emerald: ["bg-emerald-50 text-emerald-700 border-emerald-200", "bg-emerald-500"],
+        amber: ["bg-amber-50 text-amber-800 border-amber-200", "bg-amber-500 animate-pulse"],
+        rose: ["bg-rose-50 text-rose-700 border-rose-200", "bg-rose-500"]
+      }[tone] || ["bg-slate-50 text-slate-700 border-slate-200", "bg-slate-500"];
+      el.className = `badge border py-1 px-2.5 ${styles[0]}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${styles[1]}"></span> ${esc(label)}`;
+    }
+    async function callPuterAI(promptOrMessages) {
+      if (typeof puter === "undefined" || !puter?.ai?.chat) {
+        setPuterBadge("Puter unavailable", "rose");
+        throw new Error("Puter.js could not load. Open this page over HTTP/HTTPS (GitHub Pages, Netlify, Vercel, or localhost) while online.");
+      }
+      const model = document.getElementById("puterModelSelect")?.value || "";
+      const opts = { normalize: true };
+      if (model) opts.model = model;
+      setPuterBadge("Generating...", "amber");
+      try {
+        const resp = await puter.ai.chat(promptOrMessages, opts);
+        const text = extractPuterText(resp);
+        if (!text) throw new Error("Empty response from Puter AI.");
+        setPuterBadge("Puter Live AI", "emerald");
+        return text;
+      } catch (err) {
+        setPuterBadge("Puter Error", "rose");
+        throw new Error(err?.message || (typeof err === "string" ? err : "Puter AI request failed. Allow sign-in popup and retry."));
+      }
+    }
+    function fmtInline(s) {
+      return esc(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/\*([^*\n]+)\*/g, '<em class="italic">$1</em>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/80 text-slate-900 font-mono text-[11px]">$1</code>');
+    }
+
+    function fmtMd(txt) {
+      if (!txt) return "";
+      const codeBlocks = [];
+      let work = String(txt).replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre class="my-2.5 p-3 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] leading-relaxed overflow-x-auto">${esc(code.trimEnd())}</pre>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      const lines = work.split(/\r?\n/);
+      const out = [];
+      let i = 0;
+
+      const isTableRow = l => /^\|.*\|\s*$/.test(l.trim());
+      const isTableSep = l => /^\|[\s:\-|]+\|\s*$/.test(l.trim()) && l.includes("-");
+
+      while (i < lines.length) {
+        const raw = lines[i];
+        const line = raw.trim();
+
+        if (!line) { i++; continue; }
+
+        const cbMatch = line.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) { out.push(codeBlocks[Number(cbMatch[1])]); i++; continue; }
+
+        if (/^---+$/.test(line)) {
+          out.push('<hr class="my-3 border-slate-200" />');
+          i++; continue;
+        }
+
+        // Markdown table
+        if (isTableRow(line) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+          const splitCells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = splitCells(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && isTableRow(lines[i])) {
+            rows.push(splitCells(lines[i]));
+            i++;
+          }
+          out.push(`<div class="my-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table class="w-full text-[11px] text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                <tr>${headers.map(h => `<th class="px-2.5 py-2 whitespace-nowrap">${fmtInline(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rows.map(r => `<tr>${headers.map((_, ci) => `<td class="px-2.5 py-1.5 text-slate-700 align-top">${fmtInline(r[ci] || "")}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`);
+          continue;
+        }
+
+        // Headings
+        if (/^####\s+/.test(line)) { out.push(`<h5 class="text-xs font-bold text-slate-800 mt-3 mb-1">${fmtInline(line.replace(/^####\s+/, ""))}</h5>`); i++; continue; }
+        if (/^###\s+/.test(line)) { out.push(`<h4 class="text-xs font-extrabold text-indigo-800 uppercase tracking-wide mt-4 mb-1.5 pb-1 border-b border-indigo-100">${fmtInline(line.replace(/^###\s+/, ""))}</h4>`); i++; continue; }
+        if (/^##\s+/.test(line)) { out.push(`<h3 class="text-[13px] font-extrabold text-slate-900 mt-4 mb-1.5 pb-1 border-b border-slate-200">${fmtInline(line.replace(/^##\s+/, ""))}</h3>`); i++; continue; }
+        if (/^#\s+/.test(line)) { out.push(`<h2 class="text-sm font-extrabold text-slate-900 mt-2 mb-2">${fmtInline(line.replace(/^#\s+/, ""))}</h2>`); i++; continue; }
+
+        // Blockquote
+        if (/^>\s?/.test(line)) {
+          const bq = [];
+          while (i < lines.length && /^>\s?/.test(lines[i].trim())) { bq.push(fmtInline(lines[i].trim().replace(/^>\s?/, ""))); i++; }
+          out.push(`<blockquote class="my-2 pl-3 py-1 border-l-4 border-indigo-300 bg-indigo-50/50 rounded-r text-slate-700">${bq.join("<br/>")}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*•]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            items.push(`<li class="leading-relaxed">${fmtInline(lines[i].trim().replace(/^[-*•]\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ul class="my-2 list-disc pl-5 space-y-1 text-slate-700">${items.join("")}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+[.)]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+            items.push(`<li class="leading-relaxed">${fmtInline(lines[i].trim().replace(/^\d+[.)]\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ol class="my-2 list-decimal pl-5 space-y-1 text-slate-700">${items.join("")}</ol>`);
+          continue;
+        }
+
+        // Regular paragraph (group consecutive plain lines)
+        const para = [];
+        while (i < lines.length) {
+          const cur = lines[i].trim();
+          if (!cur || /^@@CODEBLOCK_/.test(cur) || /^#{1,4}\s+/.test(cur) || /^[-*•]\s+/.test(cur) || /^\d+[.)]\s+/.test(cur) || /^>\s?/.test(cur) || /^---+$/.test(cur) || isTableRow(cur)) break;
+          para.push(fmtInline(cur));
+          i++;
+        }
+        out.push(`<p class="my-1.5 text-slate-700 leading-relaxed">${para.join("<br/>")}</p>`);
+      }
+
+      return `<div class="space-y-0.5 text-xs">${out.join("")}</div>`;
+    }
+
+    function syncAiGapContext() {
+      const uniId = document.getElementById("aiGapUni").value;
+      const code = document.getElementById("aiGapSubject").value;
+      const rec = state.records.find(r => r.uniId === uniId && r.code === code);
+      const m = courseMap[code];
+      if (!rec || !m) return;
+      const meta = computeReadiness(rec);
+      document.getElementById("aiGapMasterSummary").innerHTML = `
+        <div class="font-bold text-slate-900">${m.code}: ${esc(m.title)} (${m.credits} Master cr · ${rec.credits} Uni cr)</div>
+        <div><strong>Master Units:</strong> ${m.units.map(esc).join(" · ")}</div>
+        <div><strong>Current Readiness:</strong> ${meta.pct}% (${esc(rec.version)} · ${esc(rec.approval)})</div>
+      `;
+    }
+    function syncAiQuizUnits() {
+      const code = document.getElementById("aiQuizSubject").value;
+      const m = courseMap[code];
+      if (!m) return;
+      document.getElementById("aiQuizUnit").innerHTML = m.units.map((u, i) => `<option value="Unit ${i + 1}: ${esc(u)}">Unit ${i + 1}: ${esc(u)}</option>`).join("");
+    }
+    function switchAiMode(mode) {
+      document.getElementById("ai-mode-gap").classList.toggle("hidden", mode !== "gap");
+      document.getElementById("ai-mode-quiz").classList.toggle("hidden", mode !== "quiz");
+      document.querySelectorAll(".ai-mode-btn").forEach(b => {
+        const active = b.dataset.aiMode === mode;
+        b.className = active
+          ? "ai-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shrink-0"
+          : "ai-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0";
+      });
+    }
+
+    // ==================== TAB 5: STORAGE & EXPORT ====================
+    function renderStorageStats() {
+      const total = state.records.length;
+      const ready = state.records.filter(r => computeReadiness(r).status === "Ready").length;
+      const custom = state.records.filter(r => r.isCustom).length;
+      document.getElementById("storageStats").innerHTML = `
+        <div><strong>Records tracked:</strong> ${total}</div>
+        <div><strong>Custom university variants:</strong> ${custom}</div>
+        <div><strong>Fully Ready (100% + Approved):</strong> ${ready}</div>
+      `;
+    }
+    function exportCsv() {
+      const rows = getFilteredRecords();
+      const headers = ["UniID", "University", "Region", "Tier", "Semester", "SubjectCode", "SubjectTitle", "MasterCredits", "UniCredits", "Version", "Approval", "PPT", "Recordings", "PracticeSets", "Quizzes", "Assessments", "ReadinessPct", "Status", "Notes"];
+      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.join(",")];
+      for (const r of rows) {
+        const t = r.course.targets;
+        lines.push([r.uni.id, q(r.uni.name), r.uni.region, r.uni.tier, r.sem, r.code, q(r.course.title), r.course.credits, r.credits, r.version, q(r.approval), `${r.assets.ppt}/${t.ppt}`, `${r.assets.rec}/${t.rec}`, `${r.assets.prc}/${t.prc}`, `${r.assets.quz}/${t.quz}`, `${r.assets.asm}/${t.asm}`, r.meta.pct, q(r.meta.status), q(r.notes)].join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "course_library_export.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Exported ${rows.length} rows to CSV.`);
+    }
+    function copyText(txt) {
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => showToast("Copied to clipboard!")).catch(() => fallbackCopy(txt));
+      else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Copied to clipboard!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ==================== INIT ====================
+    function populateSelects() {
+      const uniOpts = UNIVERSITIES.map(u => `<option value="${u.id}">${u.id} · ${esc(u.name)}</option>`).join("");
+      const subjOpts = MASTER_COURSES.map(c => `<option value="${c.code}">${c.code} (S${c.sem}) · ${esc(c.title)}</option>`).join("");
+      document.getElementById("catUni").innerHTML = `<option value="all">All 40 Universities</option>${uniOpts}`;
+      document.getElementById("catSubject").innerHTML = `<option value="all">All 16 Subjects</option>${subjOpts}`;
+      document.getElementById("aiGapUni").innerHTML = uniOpts;
+      document.getElementById("aiQuizUni").innerHTML = uniOpts;
+      document.getElementById("aiGapSubject").innerHTML = subjOpts;
+      document.getElementById("aiQuizSubject").innerHTML = subjOpts;
+      syncAiGapContext();
+      syncAiQuizUnits();
+    }
+
+    function init() {
+      loadState();
+      populateSelects();
+
+      // Nav tabs
+      document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      document.getElementById("btnQuickAi").addEventListener("click", () => switchTab("ai"));
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+      // Overview filters
+      document.getElementById("ovRegionFilter").addEventListener("change", renderOverview);
+      document.getElementById("ovTierFilter").addEventListener("change", renderOverview);
+
+      // Catalog filters & pagination
+      ["catSearch", "catUni", "catSem", "catSubject", "catStatus"].forEach(id => {
+        document.getElementById(id).addEventListener(id === "catSearch" ? "input" : "change", () => { state.page = 1; renderCatalog(); });
+      });
+      document.getElementById("btnClearFilters").addEventListener("click", () => {
+        document.getElementById("catSearch").value = "";
+        document.getElementById("catUni").value = "all";
+        document.getElementById("catSem").value = "all";
+        document.getElementById("catSubject").value = "all";
+        document.getElementById("catStatus").value = "all";
+        state.page = 1; renderCatalog();
+      });
+      document.getElementById("btnPrevPage").addEventListener("click", () => { if (state.page > 1) { state.page--; renderCatalog(); } });
+      document.getElementById("btnNextPage").addEventListener("click", () => { state.page++; renderCatalog(); });
+
+      // Drawer
+      document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+      document.getElementById("btnCancelDrawer").addEventListener("click", closeDrawer);
+      document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+      document.getElementById("btnSaveDrawer").addEventListener("click", () => {
+        const rec = state.records.find(r => r.id === state.activeRecordId); if (!rec) return;
+        const m = courseMap[rec.code];
+        rec.credits = Math.max(1, Math.min(6, Number(document.getElementById("drwCredits").value) || m.credits));
+        rec.version = document.getElementById("drwVersion").value.trim() || rec.version;
+        rec.approval = document.getElementById("drwApproval").value;
+        rec.notes = document.getElementById("drwNotes").value.trim();
+        rec.isCustom = rec.credits !== m.credits || rec.version.includes("custom");
+        rec.updatedAt = "Just now";
+        document.getElementById("drwAssetsList").querySelectorAll("[data-asset-key]").forEach(inp => {
+          const k = inp.dataset.assetKey;
+          rec.assets[k] = Math.min(m.targets[k], Math.max(0, Number(inp.value) || 0));
+        });
+        saveState();
+        closeDrawer();
+        renderOverview();
+        renderCatalog();
+        showToast(`Saved ${rec.uniId} · ${rec.code}`);
+      });
+      document.getElementById("btnDrwAiGap").addEventListener("click", () => {
+        const rec = state.records.find(r => r.id === state.activeRecordId); if (!rec) return;
+        document.getElementById("aiGapUni").value = rec.uniId;
+        document.getElementById("aiGapSubject").value = rec.code;
+        document.getElementById("aiGapInput").value = rec.notes;
+        syncAiGapContext(); closeDrawer(); switchTab("ai"); switchAiMode("gap");
+      });
+      document.getElementById("btnDrwAiQuiz").addEventListener("click", () => {
+        const rec = state.records.find(r => r.id === state.activeRecordId); if (!rec) return;
+        document.getElementById("aiQuizUni").value = rec.uniId;
+        document.getElementById("aiQuizSubject").value = rec.code;
+        syncAiQuizUnits(); closeDrawer(); switchTab("ai"); switchAiMode("quiz");
+      });
+
+      // AI Copilot
+      document.querySelectorAll(".ai-mode-btn").forEach(b => b.addEventListener("click", () => switchAiMode(b.dataset.aiMode)));
+      document.getElementById("aiGapUni").addEventListener("change", syncAiGapContext);
+      document.getElementById("aiGapSubject").addEventListener("change", syncAiGapContext);
+      document.getElementById("aiQuizSubject").addEventListener("change", syncAiQuizUnits);
+      document.getElementById("btnLoadUniNotes").addEventListener("click", () => {
+        const rec = state.records.find(r => r.uniId === document.getElementById("aiGapUni").value && r.code === document.getElementById("aiGapSubject").value);
+        if (rec) document.getElementById("aiGapInput").value = `Credits: ${rec.credits}\nVersion: ${rec.version}\nNotes: ${rec.notes}`;
+      });
+
+      let lastGapText = "", lastQuizText = "";
+      document.getElementById("btnRunGapAi").addEventListener("click", async () => {
+        const uniId = document.getElementById("aiGapUni").value;
+        const code = document.getElementById("aiGapSubject").value;
+        const uniText = document.getElementById("aiGapInput").value.trim();
+        const out = document.getElementById("aiGapOutput");
+        if (!uniText) { out.innerHTML = `<span class="text-amber-700 font-semibold">Paste the university's syllabus notes or click "Pull current variant note" first.</span>`; return; }
+        const u = uniMap[uniId], m = courseMap[code], rec = state.records.find(r => r.uniId === uniId && r.code === code);
+        out.innerHTML = `<div class="flex items-center gap-2 text-indigo-700 font-medium"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Analyzing syllabus gaps with Puter AI...</div>`;
+        try {
+          const prompt = `You are a university academic delivery architect. Compare this partner university's syllabus against our canonical CSE AI/ML master course and produce a crisp gap report in Markdown.
+Partner University: ${u.name} (${u.region}, ${u.tier})
+Master Course: ${m.code} - ${m.title} (${m.credits} credits, Units: ${m.units.join(" | ")})
+Current University Version: ${rec.version}, Credits: ${rec.credits}, Approval: ${rec.approval}
+University Syllabus / Notes:\n${uniText}
+
+Use this exact clean Markdown structure:
+## 1. Credit & Structure Alignment
+- 2–3 crisp bullet points comparing credits, version, and overall fit.
+
+## 2. Unit-by-Unit Alignment Table
+| Unit | Master Topic | University Status | Action Needed |
+| --- | --- | --- | --- |
+
+## 3. Impacted Content Assets
+- Short bullet list specifying exactly which PPTs, Recordings, Practice Sets, Quizzes, or Assessments need edits or creation.
+
+## 4. Approval & Effort Estimate
+- Approval status recommendation (Approved / Needs Revision) + estimated faculty hours.`;
+          lastGapText = await callPuterAI(prompt);
+          out.innerHTML = fmtMd(lastGapText);
+        } catch (err) {
+          out.innerHTML = `<div class="text-rose-700 font-semibold">Puter AI Error: ${esc(err.message)}</div>`;
+        }
+      });
+
+      document.getElementById("btnRunQuizAi").addEventListener("click", async () => {
+        const uniId = document.getElementById("aiQuizUni").value;
+        const code = document.getElementById("aiQuizSubject").value;
+        const type = document.getElementById("aiQuizType").value;
+        const unit = document.getElementById("aiQuizUnit").value;
+        const count = document.getElementById("aiQuizCount").value;
+        const extra = document.getElementById("aiQuizExtra").value.trim();
+        const out = document.getElementById("aiQuizOutput");
+        const u = uniMap[uniId], m = courseMap[code];
+        out.innerHTML = `<div class="flex items-center gap-2 text-indigo-700 font-medium"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Drafting structured ${esc(type)} with Puter AI...</div>`;
+        try {
+          const prompt = `Draft a ready-to-use ${type} (${count} items) for a CSE AI/ML university course.
+University: ${u.name}
+Course: ${m.code} - ${m.title}
+Target Unit: ${unit}
+Extra requirements: ${extra || "Undergraduate CSE AI/ML level, concise and technically accurate."}
+
+Return ONLY valid JSON (no markdown fences, no extra commentary) with this exact schema:
+{
+  "title": "${m.code}: ${type}",
+  "subtitle": "${unit}",
+  "items": [
+    {
+      "q": "Question text here (use backticks for short code)",
+      "options": ["Option A text", "Option B text", "Option C text", "Option D text"],
+      "answer": "A",
+      "explanation": "1 crisp sentence explaining why"
+    }
+  ]
+}
+(For non-MCQ types like Practice Set, Mid-Sem Assessment, or PPT Outline, set "options" to an empty array [] or bullet points and put the key/solution hint in "answer" and "explanation".)`;
+          const raw = await callPuterAI(prompt);
+          const jsonMatch = raw.match(/\{[\s\S]*\}/);
+          let parsed = null;
+          if (jsonMatch) {
+            try { parsed = JSON.parse(jsonMatch[0]); } catch (e) {}
+          }
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+            const letters = ["A", "B", "C", "D", "E", "F"];
+            // Build clean Markdown string for Copy & .md download
+            const mdLines = [
+              `# ${parsed.title || `${m.code}: ${type}`}`,
+              `**University:** ${u.name}  |  **Unit:** ${parsed.subtitle || unit}`,
+              ""
+            ];
+            parsed.items.forEach((it, idx) => {
+              mdLines.push(`### Question ${idx + 1}`);
+              mdLines.push(it.q || "");
+              if (Array.isArray(it.options) && it.options.length) {
+                it.options.forEach((opt, oi) => mdLines.push(`- **${letters[oi] || oi + 1}.** ${String(opt).replace(/^[A-F][.)]\s*/i, "")}`));
+              }
+              mdLines.push("");
+            });
+            mdLines.push("## Answer Key & Explanations", "| Q# | Answer | Explanation |", "| --- | --- | --- |");
+            parsed.items.forEach((it, idx) => {
+              mdLines.push(`| Q${idx + 1} | ${String(it.answer || "—").replace(/\|/g, "/")} | ${String(it.explanation || "—").replace(/\|/g, "/")} |`);
+            });
+            lastQuizText = mdLines.join("\n");
+
+            // Render crisp structured question cards + Answer Key table
+            const cardsHtml = parsed.items.map((it, idx) => {
+              const optsHtml = Array.isArray(it.options) && it.options.length
+                ? `<div class="mt-2.5 grid grid-cols-1 gap-1.5">${it.options.map((opt, oi) => {
+                    const cleanOpt = String(opt).replace(/^[A-F][.)]\s*/i, "");
+                    return `<div class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] text-slate-700"><span class="w-5 h-5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center shrink-0 text-[10px]">${letters[oi] || oi + 1}</span><span class="pt-0.5 leading-snug">${fmtInline(cleanOpt)}</span></div>`;
+                  }).join("")}</div>`
+                : "";
+              return `<div class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-100">Question ${idx + 1}</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-900 leading-relaxed">${fmtInline(it.q || "")}</div>
+                ${optsHtml}
+              </div>`;
+            }).join("");
+
+            const keyRows = parsed.items.map((it, idx) =>
+              `<tr><td class="px-2.5 py-1.5 font-bold text-slate-800 whitespace-nowrap">Q${idx + 1}</td><td class="px-2.5 py-1.5 font-semibold text-emerald-700 whitespace-nowrap">${fmtInline(String(it.answer || "—"))}</td><td class="px-2.5 py-1.5 text-slate-600">${fmtInline(String(it.explanation || "—"))}</td></tr>`
+            ).join("");
+
+            out.innerHTML = `<div class="space-y-3">
+              <div class="pb-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-slate-900">${esc(parsed.title || `${m.code}: ${type}`)}</h4>
+                  <p class="text-[11px] text-slate-500">${esc(u.name)} · ${esc(parsed.subtitle || unit)}</p>
+                </div>
+                <button id="btnToggleAnsKey" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700">Hide Answer Key</button>
+              </div>
+              <div class="space-y-2.5">${cardsHtml}</div>
+              <div id="quizAnsKeyWrap" class="pt-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-700 mb-1.5">Answer Key &amp; Explanations</div>
+                <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                  <table class="w-full text-[11px] text-left border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                      <tr><th class="px-2.5 py-2">Q#</th><th class="px-2.5 py-2">Answer</th><th class="px-2.5 py-2">Explanation</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${keyRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>`;
+            document.getElementById("btnToggleAnsKey")?.addEventListener("click", e => {
+              const wrap = document.getElementById("quizAnsKeyWrap");
+              const hidden = wrap.classList.toggle("hidden");
+              e.target.textContent = hidden ? "Show Answer Key" : "Hide Answer Key";
+            });
+          } else {
+            lastQuizText = raw;
+            out.innerHTML = fmtMd(raw);
+          }
+        } catch (err) {
+          out.innerHTML = `<div class="text-rose-700 font-semibold">Puter AI Error: ${esc(err.message)}</div>`;
+        }
+      });
+
+      document.getElementById("btnCopyGap").addEventListener("click", () => lastGapText ? copyText(lastGapText) : showToast("Run analysis first."));
+      document.getElementById("btnCopyQuiz").addEventListener("click", () => lastQuizText ? copyText(lastQuizText) : showToast("Draft an asset first."));
+      document.getElementById("btnDownloadQuiz").addEventListener("click", () => {
+        if (!lastQuizText) { showToast("Draft an asset first."); return; }
+        const blob = new Blob([lastQuizText], { type: "text/markdown" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${document.getElementById("aiQuizSubject").value}_draft.md`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      // Reset
+      document.getElementById("btnResetDemo").addEventListener("click", () => {
+        state.records = buildDefaultRecords();
+        saveState();
+        renderOverview(); renderCatalog(); renderStorageStats();
+        showToast("Sample data reset to defaults.");
+      });
+
+      renderOverview();
+      renderCatalog();
+      lucide.createIcons();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
